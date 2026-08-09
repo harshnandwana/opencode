@@ -5,7 +5,7 @@ import { createStore } from "solid-js/store"
 import { closeTooltipIntent, openTooltipIntent, resetTooltipIntent } from "./tooltip-intent"
 import "./tooltip-v2.css"
 
-export interface TooltipV2Props extends Omit<ComponentProps<typeof KobalteTooltip>, "openDelay"> {
+export interface TooltipV2Props extends ComponentProps<typeof KobalteTooltip> {
   value: JSX.Element
   class?: string
   contentClass?: string
@@ -32,8 +32,12 @@ export function TooltipV2(props: TooltipV2Props) {
     "delay",
     "forceOpen",
     "ignoreSafeArea",
+    "openDelay",
+    "skipDelayDuration",
     "value",
   ])
+
+  const controlled = () => local.forceOpen !== undefined
 
   const inside = () => {
     const active = document.activeElement
@@ -114,14 +118,14 @@ export function TooltipV2(props: TooltipV2Props) {
       <Match when={true}>
         <KobalteTooltip
           gutter={4}
-          openDelay={local.delay === "intent" ? 0 : 400}
-          skipDelayDuration={local.delay === "intent" ? 0 : 300}
+          openDelay={local.openDelay ?? (local.delay === "intent" ? 0 : 400)}
+          skipDelayDuration={local.skipDelayDuration ?? (local.delay === "intent" ? 0 : 300)}
           {...others}
           closeDelay={0}
           ignoreSafeArea={local.ignoreSafeArea ?? true}
-          open={local.forceOpen || state.open}
+          open={controlled() ? local.forceOpen : state.open}
           onOpenChange={(open) => {
-            if (local.forceOpen) return
+            if (controlled()) return
             if (state.block && open) return
             if (justClickedTrigger) {
               justClickedTrigger = false
